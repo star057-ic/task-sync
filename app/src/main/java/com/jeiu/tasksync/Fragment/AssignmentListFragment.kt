@@ -1,49 +1,46 @@
 package com.jeiu.tasksync.Fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.jeiu.tasksync.R
+import com.jeiu.tasksync.data.TaskSyncDatabase
+import com.jeiu.tasksync.databinding.FragmentAssignmentListBinding
+import kotlinx.coroutines.launch
 
-class AssignmentListFragment : Fragment() {
+class AssignmentListFragment : Fragment(R.layout.fragment_assignment_list) {
 
-    private var subjectId: Int = -1
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        subjectId = arguments?.getInt("subjectId", -1) ?: -1
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_assignment_list, container, false)
-    }
+    private var binding: FragmentAssignmentListBinding? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val currentBinding = FragmentAssignmentListBinding.bind(view)
+        binding = currentBinding
 
-        val tvSelectedSubjectInfo = view.findViewById<TextView>(R.id.tvSelectedSubjectInfo)
-        val rvAssignments = view.findViewById<RecyclerView>(R.id.rvAssignments)
-        val fabAddAssignment = view.findViewById<FloatingActionButton>(R.id.fabAddAssignment)
+        val subjectId = arguments?.getInt("subjectId", -1) ?: -1
+        val assignmentDao = TaskSyncDatabase.getInstance(requireContext()).assignmentDao()
 
-        tvSelectedSubjectInfo.text = "과목 ID: $subjectId"
-        rvAssignments.layoutManager = LinearLayoutManager(requireContext())
-
-        fabAddAssignment.setOnClickListener {
-            val bundle = Bundle().apply {
-                putInt("subjectId", subjectId)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                assignmentDao.getAssignmentsBySubject(subjectId).collect { assignments ->
+                    if (assignments.isEmpty()) {
+                        currentBinding.tvEmptyAssignment.visibility = View.VISIBLE
+                        currentBinding.rvAssignments.visibility = View.GONE
+                    } else {
+                        currentBinding.tvEmptyAssignment.visibility = View.GONE
+                        currentBinding.rvAssignments.visibility = View.VISIBLE
+                        // TODO: 어댑터에 assignments 전달
+                    }
+                }
             }
-            findNavController().navigate(R.id.action_assignmentList_to_assignmentAdd, bundle)
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding = null
     }
 }

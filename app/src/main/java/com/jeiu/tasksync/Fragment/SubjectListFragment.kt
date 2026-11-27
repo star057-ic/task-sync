@@ -1,50 +1,54 @@
 package com.jeiu.tasksync.Fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.jeiu.tasksync.R
+import com.jeiu.tasksync.SubjectAdapter
+import com.jeiu.tasksync.data.TaskSyncDatabase
+import com.jeiu.tasksync.databinding.FragmentSubjectListBinding
+import kotlinx.coroutines.launch
 
-class SubjectListFragment : Fragment() {
+class SubjectListFragment : Fragment(R.layout.fragment_subject_list) {
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_subject_list, container, false)
-    }
+    private var binding: FragmentSubjectListBinding? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val currentBinding = FragmentSubjectListBinding.bind(view)
+        binding = currentBinding
 
-        val rvSubjects = view.findViewById<RecyclerView>(R.id.rvSubjects)
-        val btnGoReminder = view.findViewById<Button>(R.id.btnGoReminder)
-        val fabAddSubject = view.findViewById<FloatingActionButton>(R.id.fabAddSubject)
-
-        rvSubjects.layoutManager = LinearLayoutManager(requireContext())
-
-        btnGoReminder.setOnClickListener {
-            findNavController().navigate(R.id.action_subjectList_to_reminder)
+        val adapter = SubjectAdapter { subject ->
+            val bundle = bundleOf("subjectId" to subject.id)
+            findNavController().navigate(R.id.assignmentListFragment, bundle)
         }
 
-        fabAddSubject.setOnClickListener {
-            Toast.makeText(requireContext(), "과목 추가 기능 연결 예정", Toast.LENGTH_SHORT).show()
+        // fragment_subject_list.xml의 RecyclerView ID에 맞춰 확인 (예: rvSubjects)
+        currentBinding.rvSubjects.layoutManager = LinearLayoutManager(requireContext())
+        currentBinding.rvSubjects.adapter = adapter
+
+        currentBinding.fabAddSubject.setOnClickListener {
+            findNavController().navigate(R.id.action_subjectListFragment_to_assignmentAddFragment)
+        }
+
+        val subjectDao = TaskSyncDatabase.getInstance(requireContext()).subjectDao()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                subjectDao.getAllSubjects().collect { subjects ->
+                    adapter.submitList(subjects)
+                }
+            }
         }
     }
 
-    private fun openAssignmentList(subjectId: Int) {
-        val bundle = Bundle().apply {
-            putInt("subjectId", subjectId)
-        }
-        findNavController().navigate(R.id.action_subjectList_to_assignmentList, bundle)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding = null
     }
 }
