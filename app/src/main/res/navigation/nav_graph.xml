@@ -3,26 +3,65 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/FirstFragment">
+    app:startDestination="@id/subjectListFragment">
 
+    <!-- 1. 과목 목록 화면 (시작 화면) -->
     <fragment
-        android:id="@+id/FirstFragment"
-        android:name="com.jeiu.tasksync.FirstFragment"
-        android:label="@string/first_fragment_label"
-        tools:layout="@layout/fragment_first">
+        android:id="@+id/subjectListFragment"
+        android:name="com.jeiu.tasksync.Fragment.SubjectListFragment"
+        android:label="과목 목록 확인"
+        tools:layout="@layout/fragment_subject_list">
 
         <action
-            android:id="@+id/action_FirstFragment_to_SecondFragment"
-            app:destination="@id/SecondFragment" />
-    </fragment>
-    <fragment
-        android:id="@+id/SecondFragment"
-        android:name="com.jeiu.tasksync.SecondFragment"
-        android:label="@string/second_fragment_label"
-        tools:layout="@layout/fragment_second">
+            android:id="@+id/action_subjectList_to_assignmentList"
+            app:destination="@id/assignmentListFragment" />
 
         <action
-            android:id="@+id/action_SecondFragment_to_FirstFragment"
-            app:destination="@id/FirstFragment" />
+            android:id="@+id/action_subjectList_to_reminder"
+            app:destination="@id/reminderFragment" />
     </fragment>
+
+    <!-- 2. 과제 목록 화면 -->
+    <fragment
+        android:id="@+id/assignmentListFragment"
+        android:name="com.jeiu.tasksync.Fragment.AssignmentListFragment"
+        android:label="과제 목록 확인"
+        tools:layout="@layout/fragment_assignment_list">
+
+        <argument
+            android:name="subjectId"
+            android:defaultValue="-1"
+            app:argType="integer" />
+
+        <action
+            android:id="@+id/action_assignmentList_to_assignmentAdd"
+            app:destination="@id/assignmentAddFragment" />
+    </fragment>
+
+    <!-- 3. 과제 등록 화면 -->
+    <fragment
+        android:id="@+id/assignmentAddFragment"
+        android:name="com.jeiu.tasksync.Fragment.AssignmentAddFragment"
+        android:label="과제 등록"
+        tools:layout="@layout/fragment_assignment_add">
+
+        <argument
+            android:name="subjectId"
+            android:defaultValue="-1"
+            app:argType="integer" />
+
+        <action
+            android:id="@+id/action_assignmentAdd_to_assignmentList"
+            app:destination="@id/assignmentListFragment"
+            app:popUpTo="@id/assignmentListFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- 4. 마감 임박 관리 화면 -->
+    <fragment
+        android:id="@+id/reminderFragment"
+        android:name="com.jeiu.tasksync.ReminderFragment"
+        android:label="마감이 임박한 과제"
+        tools:layout="@layout/fragment_reminder" />
+
 </navigation>
