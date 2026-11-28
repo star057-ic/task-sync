@@ -28,7 +28,7 @@ class ReminderFragment : Fragment(R.layout.fragment_reminder) {
 
         val rvReminders = view.findViewById<RecyclerView>(R.id.rvReminders)
         val btnTestReminder = view.findViewById<Button>(R.id.btnTestReminder)
-
+        val tvEmptyReminder = view.findViewById<TextView>(R.id.tvEmptyReminder)
         val adapter = SimpleReminderAdapter()
         rvReminders.layoutManager = LinearLayoutManager(requireContext())
         rvReminders.adapter = adapter
@@ -44,6 +44,14 @@ class ReminderFragment : Fragment(R.layout.fragment_reminder) {
                 assignmentDao.getIncompleteAssignments().collect { assignments ->
                     val urgentList = assignments.filter { isWithinThreeDays(it.dueDate) }
                     adapter.submitList(urgentList)
+
+                    if (urgentList.isEmpty()) {
+                        tvEmptyReminder.visibility = View.VISIBLE
+                        rvReminders.visibility = View.GONE
+                    } else {
+                        tvEmptyReminder.visibility = View.GONE
+                        rvReminders.visibility = View.VISIBLE
+                    }
                 }
             }
         }
