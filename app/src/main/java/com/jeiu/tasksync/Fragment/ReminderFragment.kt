@@ -1,12 +1,21 @@
 package com.jeiu.tasksync.Fragment
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -23,18 +32,31 @@ import java.util.Locale
 
 class ReminderFragment : Fragment(R.layout.fragment_reminder) {
 
+    private val channelId = "tasksync_reminder_channel"
+    private var latestUrgentCount = 0
+
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                showTestNotification(latestUrgentCount)
+            }
+        }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        createNotificationChannel()
+
         val rvReminders = view.findViewById<RecyclerView>(R.id.rvReminders)
-        val btnTestReminder = view.findViewById<Button>(R.id.btnTestReminder)
         val tvEmptyReminder = view.findViewById<TextView>(R.id.tvEmptyReminder)
+        val btnTestReminder = view.findViewById<Button>(R.id.btnTestReminder)
+
         val adapter = SimpleReminderAdapter()
         rvReminders.layoutManager = LinearLayoutManager(requireContext())
         rvReminders.adapter = adapter
 
         btnTestReminder.setOnClickListener {
-            Toast.makeText(requireContext(), "마감 임박 알림 테스트", Toast.LENGTH_SHORT).show()
+            triggerReminderNotificationWithPermission()
         }
 
         val assignmentDao = TaskSyncDatabase.getInstance(requireContext()).assignmentDao()
@@ -43,6 +65,7 @@ class ReminderFragment : Fragment(R.layout.fragment_reminder) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 assignmentDao.getIncompleteAssignments().collect { assignments ->
                     val urgentList = assignments.filter { isWithinThreeDays(it.dueDate) }
+                    latestUrgentCount = urgentList.size
                     adapter.submitList(urgentList)
 
                     if (urgentList.isEmpty()) {
@@ -54,6 +77,61 @@ class ReminderFragment : Fragment(R.layout.fragment_reminder) {
                     }
                 }
             }
+        }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = "과제 마감 알림"
+            val descriptionText = "마감이 임박한 과제를 알려줍니다."
+            val importance = NotificationManager.IMPORTANCE_DEFAULT
+            val channel = NotificationChannel(channelId, name, importance).apply {
+                description = descriptionText
+            }
+            val notificationManager =
+                requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun triggerReminderNotificationWithPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!granted) {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        showTestNotification(latestUrgentCount)
+    }
+
+    private fun showTestNotification(urgentCount: Int) {
+        val contentText = if (urgentCount > 0) {
+            "3일 이내 마감 과제가 ${urgentCount}개 있습니다."
+        } else {
+            "마감이 다가온 과제가 없습니다."
+        }
+
+        val builder = NotificationCompat.Builder(requireContext(), channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("TaskSync 마감 알림")
+            .setContentText(contentText)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            val notificationManager =
+                requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.notify(1001, builder.build())
         }
     }
 
