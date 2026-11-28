@@ -65,8 +65,8 @@
     <!-- 4. 마감 임박 관리 화면 -->
     <fragment
         android:id="@+id/reminderFragment"
-        android:name="com.jeiu.tasksync.ReminderFragment"
-        android:label="마감이 임박한 과제"
+        android:name="com.jeiu.tasksync.Fragment.ReminderFragment"
+        android:label="ReminderFragment"
         tools:layout="@layout/fragment_reminder" />
 
 </navigation>

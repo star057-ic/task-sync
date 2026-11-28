@@ -7,7 +7,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.jeiu.tasksync.data.Subject
 
 class SubjectAdapter(
-    private val onItemClick: (Subject) -> Unit
+    private val onItemClick: (Subject) -> Unit,
+    private val onItemLongClick: (Subject) -> Unit
 ) : RecyclerView.Adapter<SubjectAdapter.SubjectViewHolder>() {
 
     private var items: List<Subject> = emptyList()
@@ -21,6 +22,10 @@ class SubjectAdapter(
         fun bind(subject: Subject) {
             textView.text = subject.subjectName
             textView.setOnClickListener { onItemClick(subject) }
+            textView.setOnLongClickListener {
+                onItemLongClick(subject)
+                true
+            }
         }
     }
 
