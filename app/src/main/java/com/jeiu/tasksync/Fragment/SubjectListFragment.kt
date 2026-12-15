@@ -39,7 +39,7 @@ class SubjectListFragment : Fragment(R.layout.fragment_subject_list) {
                     .setMessage("'${subject.subjectName}' 과목과 포함된 과제를 모두 삭제할까요?")
                     .setPositiveButton("삭제") { _, _ ->
                         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-                            subjectDao.deleteSubject(subject)
+                            subjectDao.getSubjectById(subject.id)?.let { subjectDao.deleteSubject(it) }
                         }
                     }
                     .setNegativeButton("취소", null)
@@ -59,7 +59,7 @@ class SubjectListFragment : Fragment(R.layout.fragment_subject_list) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                subjectDao.getAllSubjects().collect { subjects ->
+                subjectDao.getSubjectSummaries().collect { subjects ->
                     adapter.submitList(subjects)
                     val isEmpty = subjects.isEmpty()
                     currentBinding.tvEmptySubject.visibility = if (isEmpty) View.VISIBLE else View.GONE

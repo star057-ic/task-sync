@@ -31,6 +31,17 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
 
         val db = TaskSyncDatabase.getInstance(requireContext())
 
+        // 과제 목록에서 들어온 경우 과목명과 교수명을 미리 채움
+        val subjectId = arguments?.getInt("subjectId", -1) ?: -1
+        if (subjectId != -1) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                db.subjectDao().getSubjectById(subjectId)?.let {
+                    currentBinding.etSubjectName.setText(it.subjectName)
+                    currentBinding.etProfessorName.setText(it.professorName)
+                }
+            }
+        }
+
         // 1. 날짜 선택 버튼
         currentBinding.btnSelectDueDate.setOnClickListener {
             val calendar = Calendar.getInstance()
@@ -55,6 +66,7 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
         // 2. 등록하기 버튼
         currentBinding.btnSaveAssignment.setOnClickListener {
             val subjectName = currentBinding.etSubjectName.text.toString().trim()
+            val professorName = currentBinding.etProfessorName.text.toString().trim()
             val title = currentBinding.etAssignmentTitle.text.toString().trim()
             val content = currentBinding.etAssignmentContent.text.toString().trim()
 
@@ -76,13 +88,21 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
                     // 기존에 같은 이름의 과목이 있으면 그 ID를 쓰고, 없으면 새로 추가
                     val existingSubjects = db.subjectDao().getAllSubjects().first()
                     val matchedSubject = existingSubjects.find { it.subjectName == subjectName }
-                    val targetSubjectId = matchedSubject?.id ?: db.subjectDao().insertSubject(
-                        Subject(
-                            subjectName = subjectName,
-                            professorName = "",
-                            roomNumber = ""
-                        )
-                    ).toInt()
+                    val targetSubjectId = if (matchedSubject != null) {
+                        // 교수명을 새로 입력했다면 기존 과목의 교수명을 갱신
+                        if (professorName.isNotEmpty() && professorName != matchedSubject.professorName) {
+                            db.subjectDao().updateSubject(matchedSubject.copy(professorName = professorName))
+                        }
+                        matchedSubject.id
+                    } else {
+                        db.subjectDao().insertSubject(
+                            Subject(
+                                subjectName = subjectName,
+                                professorName = professorName,
+                                roomNumber = ""
+                            )
+                        ).toInt()
+                    }
 
                     db.assignmentDao().insertAssignment(
                         Assignment(

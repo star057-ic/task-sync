@@ -5,7 +5,9 @@
 
     <color name="background">#FF121212</color>
     <color name="surface">#FF1C1C1E</color>
+    <color name="surface_high">#FF2A2A2D</color>
     <color name="outline">#FF8E8E93</color>
+    <color name="outline_variant">#FF48484C</color>
     <color name="text_primary">#FFF2F2F2</color>
     <color name="text_secondary">#FFB8B8BD</color>
     <color name="primary">#FF9EC5FF</color>
