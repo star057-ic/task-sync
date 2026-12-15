@@ -1,28 +1,36 @@
 package com.jeiu.tasksync
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.jeiu.tasksync.data.Subject
+import com.jeiu.tasksync.databinding.ItemSubjectBinding
 
 class SubjectAdapter(
     private val onItemClick: (Subject) -> Unit,
     private val onItemLongClick: (Subject) -> Unit
-) : RecyclerView.Adapter<SubjectAdapter.SubjectViewHolder>() {
+) : ListAdapter<Subject, SubjectAdapter.SubjectViewHolder>(DiffCallback) {
 
-    private var items: List<Subject> = emptyList()
+    inner class SubjectViewHolder(
+        private val binding: ItemSubjectBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
 
-    fun submitList(newItems: List<Subject>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
-
-    inner class SubjectViewHolder(val textView: TextView) : RecyclerView.ViewHolder(textView) {
         fun bind(subject: Subject) {
-            textView.text = subject.subjectName
-            textView.setOnClickListener { onItemClick(subject) }
-            textView.setOnLongClickListener {
+            binding.tvSubjectName.text = subject.subjectName
+
+            binding.tvProfessorName.text = "교수명: ${subject.professorName}"
+            binding.tvProfessorName.visibility =
+                if (subject.professorName.isBlank()) View.GONE else View.VISIBLE
+
+            binding.tvRoomNumber.text = "강의실: ${subject.roomNumber}"
+            binding.tvRoomNumber.visibility =
+                if (subject.roomNumber.isBlank()) View.GONE else View.VISIBLE
+
+            binding.root.setOnClickListener { onItemClick(subject) }
+            binding.root.setOnLongClickListener {
                 onItemLongClick(subject)
                 true
             }
@@ -30,14 +38,16 @@ class SubjectAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubjectViewHolder {
-        val tv = LayoutInflater.from(parent.context)
-            .inflate(android.R.layout.simple_list_item_1, parent, false) as TextView
-        return SubjectViewHolder(tv)
+        val binding = ItemSubjectBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return SubjectViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: SubjectViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
 
-    override fun getItemCount(): Int = items.size
+    private object DiffCallback : DiffUtil.ItemCallback<Subject>() {
+        override fun areItemsTheSame(oldItem: Subject, newItem: Subject) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: Subject, newItem: Subject) = oldItem == newItem
+    }
 }

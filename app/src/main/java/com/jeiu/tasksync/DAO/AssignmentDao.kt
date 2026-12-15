@@ -24,4 +24,16 @@ interface AssignmentDao {
 
     @Query("SELECT * FROM assignment WHERE isCompleted = 0 ORDER BY dueDate ASC")
     fun getIncompleteAssignments(): Flow<List<Assignment>>
+
+    @Query(
+        """
+        SELECT a.id AS id, a.title AS title, a.content AS content,
+               a.dueDate AS dueDate, s.subjectName AS subjectName
+        FROM assignment a
+        INNER JOIN subject s ON a.subjectId = s.id
+        WHERE a.isCompleted = 0
+        ORDER BY a.dueDate ASC
+        """
+    )
+    fun getIncompleteReminderItems(): Flow<List<ReminderItem>>
 }

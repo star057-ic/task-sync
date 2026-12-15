@@ -29,6 +29,8 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import androidx.recyclerview.widget.PagerSnapHelper
+import com.jeiu.tasksync.adapter.ReminderAdapter
 
 class ReminderFragment : Fragment(R.layout.fragment_reminder) {
 
@@ -51,9 +53,9 @@ class ReminderFragment : Fragment(R.layout.fragment_reminder) {
         val tvEmptyReminder = view.findViewById<TextView>(R.id.tvEmptyReminder)
         val btnTestReminder = view.findViewById<Button>(R.id.btnTestReminder)
 
-        val adapter = SimpleReminderAdapter()
-        rvReminders.layoutManager = LinearLayoutManager(requireContext())
+        val adapter = ReminderAdapter()
         rvReminders.adapter = adapter
+        PagerSnapHelper().attachToRecyclerView(rvReminders)
 
         btnTestReminder.setOnClickListener {
             triggerReminderNotificationWithPermission()
@@ -63,7 +65,7 @@ class ReminderFragment : Fragment(R.layout.fragment_reminder) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                assignmentDao.getIncompleteAssignments().collect { assignments ->
+                assignmentDao.getIncompleteReminderItems().collect { assignments ->
                     val urgentList = assignments.filter { isWithinThreeDays(it.dueDate) }
                     latestUrgentCount = urgentList.size
                     adapter.submitList(urgentList)
