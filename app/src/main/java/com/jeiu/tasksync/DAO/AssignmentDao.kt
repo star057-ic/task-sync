@@ -25,6 +25,9 @@ interface AssignmentDao {
     @Query("SELECT * FROM assignment WHERE isCompleted = 0 ORDER BY dueDate ASC")
     fun getIncompleteAssignments(): Flow<List<Assignment>>
 
+    @Query("SELECT * FROM assignment WHERE id = :assignmentId LIMIT 1")
+    suspend fun getAssignmentById(assignmentId: Int): Assignment?
+
     @Query(
         """
         SELECT a.id AS id, a.title AS title, a.content AS content,

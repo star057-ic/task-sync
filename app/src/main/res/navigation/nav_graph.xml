@@ -44,6 +44,11 @@
     </fragment>
 
     <!-- 3. 과제 등록 화면 -->
+    <argument
+        android:name="assignmentId"
+        android:defaultValue="-1"
+        app:argType="integer" />
+
     <fragment
         android:id="@+id/assignmentAddFragment"
         android:name="com.jeiu.tasksync.Fragment.AssignmentAddFragment"

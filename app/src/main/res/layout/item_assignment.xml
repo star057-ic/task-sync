@@ -1,80 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="380dp"
-    android:layout_marginHorizontal="6dp"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp"
+    android:minHeight="320dp"
     app:cardBackgroundColor="@color/background"
     app:cardCornerRadius="16dp"
     app:strokeColor="@color/outline"
     app:strokeWidth="1dp">
 
-    <androidx.core.widget.NestedScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvAssignmentSubject"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:text="컴퓨터 네트워크"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvAssignmentSubject"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="컴퓨터 네트워크"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvAssignmentProfessor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="교수명: 김철수"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
 
-            <TextView
-                android:id="@+id/tvAssignmentProfessor"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="교수명: 김철수"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="20dp"
+            android:background="@color/outline_variant" />
 
-            <TextView
-                android:id="@+id/tvAssignmentTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="과제: IPv4와 IPv6의 차이점 서술"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvAssignmentTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="과제: IPv4와 IPv6의 차이점 서술"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvAssignmentContent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="프로토콜 헤더 구조 비교 보고서 작성"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+        <TextView
+            android:id="@+id/tvAssignmentContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:maxLines="4"
+            android:text="프로토콜 헤더 구조 비교 보고서 작성"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
 
-            <TextView
-                android:id="@+id/tvDueDate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="마감일: 2026-10-31까지"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp" />
+        <TextView
+            android:id="@+id/tvDueDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="마감일: 2026-10-31까지"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbCompleted"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="완료" />
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cbCompleted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="완료" />
 
-        </LinearLayout>
-
-    </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

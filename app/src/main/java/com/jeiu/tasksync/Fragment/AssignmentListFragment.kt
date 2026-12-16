@@ -28,14 +28,21 @@ class AssignmentListFragment : Fragment(R.layout.fragment_assignment_list) {
         val db = TaskSyncDatabase.getInstance(requireContext())
         val assignmentDao = db.assignmentDao()
         val subjectDao = db.subjectDao()
-
-        val adapter = AssignmentAdapter { assignment, isChecked ->
-            viewLifecycleOwner.lifecycleScope.launch {
-                assignmentDao.updateAssignment(
-                    assignment.copy(isCompleted = if (isChecked) 1 else 0)
+        val adapter = AssignmentAdapter(
+            onCheckedChange = { assignment, isChecked ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    assignmentDao.updateAssignment(
+                        assignment.copy(isCompleted = if (isChecked) 1 else 0)
+                    )
+                }
+            },
+            onItemClick = { assignment ->
+                findNavController().navigate(
+                    R.id.action_assignmentList_to_assignmentAdd,
+                    bundleOf("subjectId" to subjectId, "assignmentId" to assignment.id)
                 )
             }
-        }
+        )
         currentBinding.rvAssignments.adapter = adapter
         PagerSnapHelper().attachToRecyclerView(currentBinding.rvAssignments)
 

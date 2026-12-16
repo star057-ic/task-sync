@@ -11,7 +11,8 @@ import com.jeiu.tasksync.data.Subject
 import com.jeiu.tasksync.databinding.ItemAssignmentBinding
 
 class AssignmentAdapter(
-    private val onCheckedChange: (Assignment, Boolean) -> Unit
+    private val onCheckedChange: (Assignment, Boolean) -> Unit,
+    private val onItemClick: (Assignment) -> Unit
 ) : ListAdapter<Assignment, AssignmentAdapter.AssignmentViewHolder>(DiffCallback) {
 
     var subject: Subject? = null
@@ -34,7 +35,7 @@ class AssignmentAdapter(
             binding.tvDueDate.text = "마감일: ${assignment.dueDate}까지"
 
             // 바인딩 중에 체크 상태를 바꿀 때 리스너가 호출되지 않도록 먼저 해제
-            binding.cbCompleted.setOnCheckedChangeListener(null)
+            binding.root.setOnClickListener { onItemClick(assignment) }
             val completed = assignment.isCompleted == 1
             binding.cbCompleted.isChecked = completed
             applyCompletedStyle(completed)

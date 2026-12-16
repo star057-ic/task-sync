@@ -30,10 +30,31 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
         binding = currentBinding
 
         val db = TaskSyncDatabase.getInstance(requireContext())
-
-        // 과제 목록에서 들어온 경우 과목명과 교수명을 미리 채움
         val subjectId = arguments?.getInt("subjectId", -1) ?: -1
-        if (subjectId != -1) {
+        val assignmentId = arguments?.getInt("assignmentId", -1) ?: -1
+        val isEditMode = assignmentId != -1
+        var editingAssignment: Assignment? = null
+
+        if (isEditMode) {
+            // 수정 모드: 기존 과제 내용을 채우고 과목 정보는 잠금
+            currentBinding.tvAddHeader.text = "과제 수정"
+            currentBinding.btnSaveAssignment.text = "수정하기"
+            currentBinding.etSubjectName.isEnabled = false
+            currentBinding.etProfessorName.isEnabled = false
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                val assignment = db.assignmentDao().getAssignmentById(assignmentId) ?: return@launch
+                editingAssignment = assignment
+                val subject = db.subjectDao().getSubjectById(assignment.subjectId)
+                currentBinding.etSubjectName.setText(subject?.subjectName.orEmpty())
+                currentBinding.etProfessorName.setText(subject?.professorName.orEmpty())
+                currentBinding.etAssignmentTitle.setText(assignment.title)
+                currentBinding.etAssignmentContent.setText(assignment.content)
+                selectedDueDate = assignment.dueDate
+                currentBinding.btnSelectDueDate.text = assignment.dueDate
+            }
+        } else if (subjectId != -1) {
+            // 과제 목록에서 들어온 경우 과목명과 교수명을 미리 채움
             viewLifecycleOwner.lifecycleScope.launch {
                 db.subjectDao().getSubjectById(subjectId)?.let {
                     currentBinding.etSubjectName.setText(it.subjectName)
@@ -45,6 +66,9 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
         // 1. 날짜 선택 버튼
         currentBinding.btnSelectDueDate.setOnClickListener {
             val calendar = Calendar.getInstance()
+            val parts = selectedDueDate.split("-").mapNotNull { it.toIntOrNull() }
+            if (parts.size == 3) calendar.set(parts[0], parts[1] - 1, parts[2])
+
             DatePickerDialog(
                 requireContext(),
                 { _, year, month, dayOfMonth ->
@@ -63,14 +87,14 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
             ).show()
         }
 
-        // 2. 등록하기 버튼
+        // 2. 등록하기 / 수정하기 버튼
         currentBinding.btnSaveAssignment.setOnClickListener {
             val subjectName = currentBinding.etSubjectName.text.toString().trim()
             val professorName = currentBinding.etProfessorName.text.toString().trim()
             val title = currentBinding.etAssignmentTitle.text.toString().trim()
             val content = currentBinding.etAssignmentContent.text.toString().trim()
 
-            if (subjectName.isEmpty()) {
+            if (!isEditMode && subjectName.isEmpty()) {
                 Toast.makeText(requireContext(), "과목명을 입력해 주세요.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -80,6 +104,18 @@ class AssignmentAddFragment : Fragment(R.layout.fragment_assignment_add) {
             }
             if (selectedDueDate.isEmpty()) {
                 Toast.makeText(requireContext(), "마감일을 선택해 주세요.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (isEditMode) {
+                val target = editingAssignment ?: return@setOnClickListener
+                viewLifecycleOwner.lifecycleScope.launch {
+                    db.assignmentDao().updateAssignment(
+                        target.copy(title = title, content = content, dueDate = selectedDueDate)
+                    )
+                    Toast.makeText(requireContext(), "과제가 수정되었습니다.", Toast.LENGTH_SHORT).show()
+                    findNavController().popBackStack()
+                }
                 return@setOnClickListener
             }
 
